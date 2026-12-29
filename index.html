@@ -12,7 +12,18 @@ a{color:#00685e;text-decoration:none}
 button,input{color:inherit;font:inherit}
 button{background:none;border:none;padding:0;text-align:left;cursor:pointer}
 .brand,nav,.dialog-bar,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{padding:20px 0 13px}
+.brand{padding:9px 0 4px}
+.logo{display:block;width:clamp(172px,47vw,218px);height:auto;border-radius:4px}
+.dialog-bar .logo{width:108px}
+#feed .card small{display:block;margin-top:6px;line-height:1.5}
+.card:not(.hero) small{font-size:13px}
+.source{font-weight:bold;text-decoration:underline}
+#feed .card:nth-child(2):last-child{grid-column:1/-1;display:grid;grid-template-columns:34% 1fr;align-items:center;gap:16px}
+#feed .card:only-child .summary{display:block;max-width:680px}
+.summary{display:none}
+#updates{font-size:14px;color:#655221}
+#updates:not(:empty){padding:12px 0}
+#updates button{text-decoration:underline}
 .brand a,.dialog-bar strong{font:bold clamp(21px,6.6vw,38px) Georgia,serif;letter-spacing:-.045em;color:#004b45}
 .brand button{display:grid;place-items:center;width:40px;height:40px}
 nav{border-bottom:1px solid #dde7e5;justify-content:start;gap:38px}
@@ -56,16 +67,108 @@ nav{justify-content:space-between;gap:4px;font-size:clamp(14px,4vw,18px)}
 </style></head>
 <body>
 <header>
-<div class="brand"><a href="#home">FLASHNEWSPAGE</a>
+<div class="brand"><a href="#home" aria-label="ఫ్లాష్ న్యూస్ హోమ్"><img class="logo" src="flash-logo.png" width="1081" height="530" alt="ఫ్లాష్ న్యూస్"></a>
 <button id="toggle" aria-label="వెతకండి, మరిన్ని విభాగాలు" aria-controls="tools" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button></div>
 <nav aria-label="విభాగాలు"><a href="#home">హోమ్</a><a href="#states">రాష్ట్రాలు</a><a href="#cinema">సినిమా</a><a href="#sports">క్రీడలు</a></nav>
 <div id="tools" hidden><input type="search" id="search" aria-label="వెతకండి"><div id="extra"></div></div>
 </header>
-<main><div id="feed" aria-live="polite"></div></main>
+<main><div id="updates" role="status"></div><div id="feed" aria-live="polite"></div></main>
 <footer><a href="#saved">సేవ్ చేసినవి</a> · <button id="more">మరిన్ని విభాగాలు</button><p>స్వతంత్ర తెలుగు వార్తల సంక్షిప్త వేదిక. ETVతో అనుబంధం లేదు. మూల కథనాల హక్కులు ఆయా సంస్థలవే.</p></footer>
-<dialog id="reader" aria-labelledby="article-title"><div class="dialog-bar"><strong>FLASHNEWSPAGE </strong><button class="close" aria-label="వార్త మూసివేయండి">×</button></div><article class="article" id="article"></article></dialog>
+<dialog id="reader" aria-labelledby="article-title"><div class="dialog-bar"><img class="logo" src="flash-logo.png" width="1081" height="530" alt="ఫ్లాష్ న్యూస్"><button class="close" aria-label="వార్త మూసివేయండి">×</button></div><article class="article" id="article"></article></dialog>
 <script>
-const NEWS=[];
+const edition=[
+  {
+    "id": "jan12-us",
+    "cat": "సినిమా",
+    "title": "అమెరికాలో ‘జనవరి 12 విడుదల’ ప్రచారంలో వెంకటేశ్",
+    "desc": "కల్యాణ్‌రామ్‌, కృతి శెట్టి పాల్గొంటున్న సినిమా ప్రచారంలో వెంకటేశ్‌ కూడా చేరారు. సంక్రాంతి సందర్భంగా ప్రేక్షకులను చేరుకునేందుకు చిత్రబృందం అమెరికాలో ప్రచారం చేస్తోంది.",
+    "body": [
+      "అనిల్‌ రావిపూడి దర్శకత్వం వహించిన ఈ చిత్రాన్ని జనవరి 12న థియేటర్లలో విడుదల చేయాలని బృందం నిర్ణయించింది."
+    ],
+    "by": "123telugu",
+    "source": "https://www.123telugu.com/mnews/team-january-12-vidudala-creating-decent-hype-in-the-us-avd.html?amp=1",
+    "date": "28 డిసెం 2026",
+    "time": "19:03",
+    "at": 1798464780000,
+    "type": "cinema",
+    "image": "https://images.unsplash.com/photo-1770928346208-54fb32ab3b14?auto=format&fit=crop&w=1350&q=80",
+    "credit": "David DINTSH",
+    "photoId": "-RzLRUVr10o"
+  },
+  {
+    "id": "gig-board",
+    "cat": "తెలంగాణ",
+    "title": "గిగ్‌ కార్మికులకు జనవరిలో రిజిస్ట్రేషన్‌ పోర్టల్‌",
+    "desc": "యాప్‌ల ద్వారా పనిచేసే గిగ్‌ కార్మికుల కోసం జనవరిలో సంక్షేమ బోర్డు ఏర్పాటు చేస్తామని తెలంగాణ కార్మిక శాఖ మంత్రి వివేక్‌ వెంకటస్వామి అసెంబ్లీలో తెలిపారు.",
+    "body": [
+      "రిజిస్ట్రేషన్‌ పోర్టల్‌ను జనవరి మొదటి వారంలో సిద్ధం చేయాలని లక్ష్యంగా పెట్టుకున్నట్లు మంత్రి చెప్పారు."
+    ],
+    "by": "The Times of India",
+    "source": "https://timesofindia.indiatimes.com/city/hyderabad/gig-workers-welfare-board-registration-portal-to-be-launched-in-jan-telangana-labour-minister-g-vivek-venkatswamy/articleshow/137111536.cms",
+    "date": "28 డిసెం 2026",
+    "time": "18:36",
+    "at": 1798463160000,
+    "type": "tech",
+    "image": "",
+    "credit": "",
+    "photoId": ""
+  },
+  {
+    "id": "niharika",
+    "cat": "సినిమా",
+    "title": "‘పెళ్లి చూపులు’లో ఎందుకు నటించలేదో చెప్పిన నిహారిక",
+    "desc": "‘ఒక మనసు’ కంటే ముందే దర్శకుడు తరుణ్‌ భాస్కర్‌ తనకు ‘పెళ్లి చూపులు’ కథ వినిపించారని నిహారిక కొణిదెల చెప్పారు.",
+    "body": [
+      "అప్పట్లో తనకు సినిమా సంభాషణల్లో వినిపించే తెలుగే ఎక్కువగా అలవాటని, తెలంగాణ యాసను అర్థం చేసుకోవడం కష్టంగా అనిపించిందని ఆమె వివరించారు."
+    ],
+    "by": "123telugu",
+    "source": "https://www.123telugu.com/mnews/niharika-konidela-reveals-why-she-turned-down-pelli-choopulu-hk.html?amp=1",
+    "date": "28 డిసెం 2026",
+    "time": "18:05",
+    "at": 1798461300000,
+    "type": "cinema",
+    "image": "",
+    "credit": "",
+    "photoId": ""
+  },
+  {
+    "id": "hyderabad-weekend",
+    "cat": "తెలంగాణ",
+    "title": "కొత్త ఏడాది తొలి వారాంతం ఎక్కడికి? హైదరాబాద్‌లో ప్రయాణ సన్నాహాలు",
+    "desc": "2027 జనవరి 1 శుక్రవారం. ఆ రోజు ఐచ్ఛిక సెలవు తీసుకునే వారికి శని, ఆదివారాలతో కలిపి మూడు రోజులు దొరుకుతాయి.",
+    "body": [
+      "హైదరాబాద్‌లో కొన్ని కుటుంబాలు బంధువులను కలిసేందుకు జిల్లాలకు వెళ్లే ఏర్పాట్లు చేసుకుంటున్నాయి. మరికొందరు నగరంలో జరిగే వేడుకలకు వెళ్లాలని ప్లాన్‌ చేసుకుంటున్నారు."
+    ],
+    "by": "Telangana Today",
+    "source": "https://telanganatoday.com/new-year-long-weekend-prompts-travel-plans-among-hyderabad-residents",
+    "date": "28 డిసెం 2026",
+    "time": "13:17",
+    "at": 1798444020000,
+    "type": "city",
+    "image": "https://images.unsplash.com/photo-1750834115164-8c2658f18dd0?auto=format&fit=crop&w=1350&q=80",
+    "credit": "Kanishq Kancharla",
+    "photoId": "pWH7AigRk18"
+  },
+  {
+    "id": "india-sri-lanka",
+    "cat": "క్రీడలు",
+    "title": "పుణెలో 17 పరుగుల తేడాతో భారత్‌ విజయం.. సిరీస్‌ 3–0 కైవసం",
+    "desc": "శ్రీలంకతో చివరి టీ20లో భారత్‌ ఆరు వికెట్లకు 259 పరుగులు చేసింది. లక్ష్య ఛేదనలో శ్రీలంక చివరి వరకు పోరాడినా 17 పరుగుల తేడాతో ఓడింది.",
+    "body": [
+      "వైభవ్‌ సూర్యవంశీ 25 బంతుల్లో 66 పరుగులు చేశాడు. శ్రేయస్‌ అయ్యర్‌ 51, తిలక్‌ వర్మ 54 పరుగులతో రాణించారు. వీరిద్దరూ నాలుగో వికెట్‌కు 91 పరుగులు జోడించారు."
+    ],
+    "by": "ICC",
+    "source": "https://www.icc-cricket.com/news/sooryavanshi-iyer-star-as-india-complete-3-0-sweep",
+    "date": "27 డిసెం 2026",
+    "time": "",
+    "at": 1798309800000,
+    "type": "sport",
+    "image": "https://images.unsplash.com/photo-1690111354184-cceee42df518?auto=format&fit=crop&w=1350&q=80",
+    "credit": "Nipun Chandra Surnilla",
+    "photoId": "KJGxUPBtFss"
+  }
+];
+const NEWS=[...edition];
 const categories=['హోమ్','తెలంగాణ','ఆంధ్రప్రదేశ్','జాతీయం','అంతర్జాతీయం','సినిమా','క్రీడలు','టెక్నాలజీ','బిజినెస్'];
 let selected='హోమ్';const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function art(type){const palettes={city:['#397b9e','#d0dcbd'],farm:['#587b52','#eed99b'],cinema:['#493853','#d69573'],sport:['#256c62','#b9d599'],books:['#956344','#edce9e'],tech:['#295576','#8dd0d1']};const [a,b]=palettes[type];let shapes='';if(type==='city'){shapes='<circle cx="490" cy="85" r="44" fill="#ffdfa3"/><path d="M0 190H55V105H112V190H150V65H217V190H260V115H317V190H365V40H421V190H465V125H520V190H600V300H0Z" fill="#183e58"/><path d="M0 235 Q160 150 310 220T600 205V320H0Z" fill="#50715a"/>';for(let x=165;x<205;x+=18)for(let y=85;y<180;y+=25)shapes+=`<rect x="${x}" y="${y}" width="7" height="12" fill="#b2d4d0"/>`;shapes+='<path d="M245 320L345 205H360L330 320" fill="#c9b690"/>'}else if(type==='farm'){shapes='<circle cx="455" cy="75" r="40" fill="#ffe8b2"/><path d="M0 170Q160 80 330 170T600 140V320H0Z" fill="#416444"/><path d="M0 210Q180 130 600 220V320H0Z" fill="#a6b572"/>';for(let i=0;i<6;i++)shapes+=`<path d="M${i*110-150} 320L280 170" stroke="#657e48" stroke-width="10"/>`}else if(type==='cinema'){shapes='<path d="M150 108h300v150H150z" fill="#1f2234"/><path d="M150 70h300v44H150z" fill="#e4d9c8" transform="rotate(-9 150 108)"/>';for(let x=165;x<440;x+=60)shapes+=`<path d="M${x} 62l30 0-15 44h-30z" fill="#263148" transform="rotate(-9 150 108)"/>`;shapes+='<path d="M276 148l58 35-58 35Z" fill="#da8a6d"/>'}else if(type==='sport'){shapes='<ellipse cx="300" cy="208" rx="245" ry="100" fill="#3b8d73"/><ellipse cx="300" cy="208" rx="160" ry="65" fill="none" stroke="#abcda0" stroke-width="3"/><path d="M280 130h40v145h-40z" fill="#d9c08b"/><g stroke="#fff1ce" stroke-width="6"><path d="M285 151v45m14-45v45m14-45v45M281 151h36"/></g><circle cx="410" cy="233" r="17" fill="#eabfaf"/>'}else if(type==='books'){shapes='<path d="M110 255h380" stroke="#553e3a" stroke-width="15"/><path d="M130 96h57v153h-57z" fill="#254d62"/><path d="M195 72h50v177h-50z" fill="#c47859"/><path d="M253 119h43v130h-43z" fill="#e8d8af"/><path d="M315 86h52v163h-52z" fill="#6b805e" transform="rotate(-12 340 249)"/><path d="M394 132h48v117h-48z" fill="#344c65"/><path d="M140 126h36m28-21h32m58 38h25m120 19h28" stroke="#edcca2" stroke-width="5"/>'}else{shapes='<rect x="150" y="55" width="300" height="192" rx="12" fill="#183347"/><rect x="165" y="70" width="270" height="158" rx="5" fill="#81b8bc"/><path d="M120 255h360l28 22H92Z" fill="#bdd8d8"/><path d="M240 121l-28 26 28 26m120-52 28 26-28 26m-45-39-24 71" fill="none" stroke="#214c64" stroke-width="9"/>'}return `<svg class="art" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="విషయ సూచిక చిత్రం; సంఘటన ఫొటో కాదు"><defs><linearGradient id="g-${type}" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#g-${type})" d="M0 0h600v320H0z"/>${shapes}</svg>`}
@@ -76,7 +179,7 @@ let saved=[];try{saved=JSON.parse(localStorage.getItem('tp-saved')||'[]');if(!Ar
 const sections={home:'హోమ్',states:'రాష్ట్రాలు',cinema:'సినిమా',sports:'క్రీడలు',telangana:'తెలంగాణ',ap:'ఆంధ్రప్రదేశ్',india:'జాతీయం',world:'అంతర్జాతీయం',tech:'టెక్నాలజీ',business:'బిజినెస్',saved:'సేవ్ చేసినవి'};
 const states=['తెలంగాణ','ఆంధ్రప్రదేశ్'];
 let loading=true,failed=false,page='home';
-const stamp=n=>n.date+' · '+n.time+' IST';
+const stamp=n=>n.date+(n.time?' · '+n.time+' IST':'');
 function photo(n,large=false){
  return n.image?'<img class="art" data-type="'+n.type+'" alt="" loading="'+(large?'eager':'lazy')+'" src="'+esc(n.image)+'">':illustration(n.type)
 }
@@ -88,7 +191,7 @@ function listFor(key,q=''){
 function render(){
  const q=$('#search').value;
  const list=listFor(page,q);
- $('#feed').innerHTML=list.map((n,i)=>`<a class="card ${i?'':'hero'}" href="#story=${encodeURIComponent(n.id)}">${photo(n,!i)}<div><strong>${esc(n.title)}</strong><small>${n.cat} · ${n.time}</small></div></a>`).join('')||
+ $('#feed').innerHTML=list.map((n,i)=>`<a class="card ${i?'':'hero'}" href="#story=${encodeURIComponent(n.id)}">${photo(n,!i)}<div><strong>${esc(n.title)}</strong><small>${n.cat} · ${n.date}${n.time?" · "+n.time:""}</small><span class="summary">${esc(n.desc)}</span></div></a>`).join('')||
  '<div id="notice">'+(loading?'వార్తలు లోడ్ అవుతున్నాయి…':failed?'వార్తలు లోడ్ కాలేదు. <button onclick="loadPublished()">మళ్లీ ప్రయత్నించండి</button>':q?'మీ శోధనకు వార్తలు దొరకలేదు.':page==='saved'?'సేవ్ చేసిన వార్తలు లేవు.':'ప్రస్తుతం ఈ విభాగంలో వార్తలు లేవు.')+'</div>';
 }
 function toolsOpen(show){
@@ -133,7 +236,7 @@ document.addEventListener('click',e=>{
 reader.onclose=()=>{if(location.hash.startsWith('#story='))history.replaceState(null,'','#'+page)};
 $('.close').onclick=()=>reader.close();
 reader.onclick=e=>{if(e.target===reader)reader.close()};
-function openStory(id){const n=NEWS.find(n=>n.id===id);if(!n)return;$('#article').innerHTML=`<span class="tag">${n.cat}</span><h2 id="article-title">${esc(n.title)}</h2><span class="meta">ప్రచురణ • ${stamp(n)}</span>${photo(n)}<p><strong>${esc(n.desc)}</strong></p>${n.body.map(p=>`<p>${esc(p)}</p>`).join('')}${n.source?`<p><a class="source" href="${esc(n.source)}" target="_blank" rel="noopener noreferrer">మూల కథనం ↗</a></p>`:""}<div class="actions"><button class="share" id="share">లింక్ కాపీ</button><button class="share" id="save">${saved.includes(id)?'★ సేవ్ తొలగించండి':'☆ సేవ్ చేయండి'}</button></div><span class="status" id="status" role="status"></span><h3>ఇంకా చదవండి</h3>${NEWS.filter(x=>x.id!==id&&x.cat===n.cat).slice(0,2).map(x=>`<button class="rank" data-id="${esc(x.id)}">${esc(x.title)} →</button>`).join('')}`;if(!$('#reader').open)$('#reader').showModal();$('#reader').scrollTop=0;$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#status').textContent='లింక్ కాపీ అయింది'}catch{$('#status').textContent='అడ్రస్ బార్ నుంచి లింక్ కాపీ చేయండి'}};$('#save').onclick=()=>{saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];try{localStorage.setItem('tp-saved',JSON.stringify(saved))}catch{}openStory(id);render()}}
+function openStory(id){const n=NEWS.find(n=>n.id===id);if(!n)return;$('#article').innerHTML=`<span class="tag">${n.cat}</span><h2 id="article-title">${esc(n.title)}</h2><span class="meta">${n.by?"మూలం · "+esc(n.by):"ప్రచురణ"} • ${stamp(n)}</span>${photo(n,true)}${n.credit?`<small>ప్రతీకాత్మక చిత్రం · <a href="https://unsplash.com/photos/${n.photoId}" target="_blank" rel="noopener noreferrer">${esc(n.credit)} / Unsplash</a></small>`:""}<p><strong>${esc(n.desc)}</strong></p>${n.body.map(p=>`<p>${esc(p)}</p>`).join('')}${n.source?`<p><a class="source" href="${esc(n.source)}" target="_blank" rel="noopener noreferrer">${esc(n.by||"మూలం")}లో పూర్తి కథనం ↗</a></p>`:""}<div class="actions"><button class="share" id="share">లింక్ కాపీ</button><button class="share" id="save">${saved.includes(id)?'★ సేవ్ తొలగించండి':'☆ సేవ్ చేయండి'}</button></div><span class="status" id="status" role="status"></span>${NEWS.some(x=>x.id!==id&&x.cat===n.cat)?"<h3>ఇంకా చదవండి</h3>":""}${NEWS.filter(x=>x.id!==id&&x.cat===n.cat).slice(0,2).map(x=>`<button class="rank" data-id="${esc(x.id)}">${esc(x.title)} →</button>`).join('')}`;if(!$('#reader').open)$('#reader').showModal();$('#reader').scrollTop=0;$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#status').textContent='లింక్ కాపీ అయింది'}catch{$('#status').textContent='అడ్రస్ బార్ నుంచి లింక్ కాపీ చేయండి'}};$('#save').onclick=()=>{saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];try{localStorage.setItem('tp-saved',JSON.stringify(saved))}catch{}openStory(id);render()}}
 const safeUrl=value=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
 const dateFormat=new Intl.DateTimeFormat('te-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'});
 const timeFormat=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'});
@@ -143,14 +246,17 @@ route();
 async function loadPublished(){
  loading=true;failed=false;render();try{
  const url='https://galmkbtqqmabahfxnslp.supabase.co/rest/v1/news?select=id,title,description,category,image_url,source_url,is_breaking,published_at,created_at&is_published=eq.true&order=published_at.desc.nullslast,created_at.desc';
- const response=await fetch(url,{headers:{apikey:'sb_publishable_GHAVoI6T4jYs_Q9gJfzRSg_fh5NeADV'}});
+ const response=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{apikey:'sb_publishable_GHAVoI6T4jYs_Q9gJfzRSg_fh5NeADV'}});
  if(!response.ok)throw Error('News request failed');
  const rows=await response.json();
- const live=rows.map(n=>{const d=new Date(n.published_at||n.created_at);const cat=typesByName(n.category);return {id:String(n.id),cat,type:types[cat]||'city',title:n.title,desc:n.description||"",body:[],live:true,image:safeUrl(n.image_url),source:safeUrl(n.source_url),date:dateFormat.format(d),time:timeFormat.format(d),breaking:n.is_breaking}});
- NEWS.splice(0,NEWS.length,...live);
+ const live=rows.filter(n=>n.title?.trim()&&!/^FLASHNEWSPAGE\s*[–—-]\s*పరీక్షా వార్త$/i.test(n.title.trim())).map(n=>{const d=new Date(n.published_at||n.created_at);const cat=typesByName(n.category);return {at:d.getTime(),id:String(n.id),cat,type:types[cat]||'city',title:n.title,desc:n.description||"",body:[],live:true,image:safeUrl(n.image_url),source:safeUrl(n.source_url),date:dateFormat.format(d),time:timeFormat.format(d),breaking:n.is_breaking}});
+ const merged=[...live,...edition.filter(e=>!live.some(n=>n.title.trim()===e.title||n.source===e.source))];
+ NEWS.splice(0,NEWS.length,...merged.sort((a,b)=>b.at-a.at));
 
  }catch(e){failed=true}
- loading=false;render();if(location.hash.startsWith("#story="))route()
+ loading=false;
+ $('#updates').innerHTML=failed?'కొత్త వార్తలు తెచ్చుకోలేకపోయాం. <button onclick="loadPublished()">మళ్లీ ప్రయత్నించండి</button>':'';
+ render();if(location.hash.startsWith("#story=")&&!reader.open)route()
 }
 function typesByName(value){
  const name=String(value||'').trim();
