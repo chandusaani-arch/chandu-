@@ -64,12 +64,12 @@ nav{justify-content:space-between;gap:4px;font-size:clamp(14px,4vw,18px)}
 .hero{margin:0 -18px;padding:22px 18px;min-height:clamp(315px,93vw,425px)}
 .card:not(.hero) strong{font-size:17px}
 }
-</style></head>
+nav{overflow-x:auto;white-space:nowrap;justify-content:flex-start}nav a{flex:0 0 auto}</style></head>
 <body>
 <header>
 <div class="brand"><a href="#home" aria-label="ఫ్లాష్ న్యూస్ హోమ్"><img class="logo" src="flash-logo.png" width="1081" height="530" alt="ఫ్లాష్ న్యూస్"></a>
 <button id="toggle" aria-label="వెతకండి, మరిన్ని విభాగాలు" aria-controls="tools" aria-expanded="false"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg></button></div>
-<nav aria-label="విభాగాలు"><a href="#home">హోమ్</a><a href="#states">రాష్ట్రాలు</a><a href="#cinema">సినిమా</a><a href="#sports">క్రీడలు</a></nav>
+<nav aria-label="Sections"><a href="#home">Home</a><a href="#ap">Andhra Pradesh</a><a href="#telangana">Telangana</a><a href="#india">National</a><a href="#world">World</a><a href="#cinema">Cinema</a><a href="#sports">Sports</a><a href="#health">Health</a><a href="#others">Others</a></nav>
 <div id="tools" hidden><input type="search" id="search" aria-label="వెతకండి"><div id="extra"></div></div>
 </header>
 <main><div id="updates" role="status"></div><div id="feed" aria-live="polite"></div></main>
@@ -169,14 +169,14 @@ const edition=[
   }
 ];
 const NEWS=[...edition];
-const categories=['హోమ్','తెలంగాణ','ఆంధ్రప్రదేశ్','జాతీయం','అంతర్జాతీయం','సినిమా','క్రీడలు','టెక్నాలజీ','బిజినెస్'];
+const categories=['హోమ్','ఆరోగ్యం','ఇతరములు','తెలంగాణ','ఆంధ్రప్రదేశ్','జాతీయం','అంతర్జాతీయం','సినిమా','క్రీడలు','టెక్నాలజీ','బిజినెస్'];
 let selected='హోమ్';const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function art(type){const palettes={city:['#397b9e','#d0dcbd'],farm:['#587b52','#eed99b'],cinema:['#493853','#d69573'],sport:['#256c62','#b9d599'],books:['#956344','#edce9e'],tech:['#295576','#8dd0d1']};const [a,b]=palettes[type];let shapes='';if(type==='city'){shapes='<circle cx="490" cy="85" r="44" fill="#ffdfa3"/><path d="M0 190H55V105H112V190H150V65H217V190H260V115H317V190H365V40H421V190H465V125H520V190H600V300H0Z" fill="#183e58"/><path d="M0 235 Q160 150 310 220T600 205V320H0Z" fill="#50715a"/>';for(let x=165;x<205;x+=18)for(let y=85;y<180;y+=25)shapes+=`<rect x="${x}" y="${y}" width="7" height="12" fill="#b2d4d0"/>`;shapes+='<path d="M245 320L345 205H360L330 320" fill="#c9b690"/>'}else if(type==='farm'){shapes='<circle cx="455" cy="75" r="40" fill="#ffe8b2"/><path d="M0 170Q160 80 330 170T600 140V320H0Z" fill="#416444"/><path d="M0 210Q180 130 600 220V320H0Z" fill="#a6b572"/>';for(let i=0;i<6;i++)shapes+=`<path d="M${i*110-150} 320L280 170" stroke="#657e48" stroke-width="10"/>`}else if(type==='cinema'){shapes='<path d="M150 108h300v150H150z" fill="#1f2234"/><path d="M150 70h300v44H150z" fill="#e4d9c8" transform="rotate(-9 150 108)"/>';for(let x=165;x<440;x+=60)shapes+=`<path d="M${x} 62l30 0-15 44h-30z" fill="#263148" transform="rotate(-9 150 108)"/>`;shapes+='<path d="M276 148l58 35-58 35Z" fill="#da8a6d"/>'}else if(type==='sport'){shapes='<ellipse cx="300" cy="208" rx="245" ry="100" fill="#3b8d73"/><ellipse cx="300" cy="208" rx="160" ry="65" fill="none" stroke="#abcda0" stroke-width="3"/><path d="M280 130h40v145h-40z" fill="#d9c08b"/><g stroke="#fff1ce" stroke-width="6"><path d="M285 151v45m14-45v45m14-45v45M281 151h36"/></g><circle cx="410" cy="233" r="17" fill="#eabfaf"/>'}else if(type==='books'){shapes='<path d="M110 255h380" stroke="#553e3a" stroke-width="15"/><path d="M130 96h57v153h-57z" fill="#254d62"/><path d="M195 72h50v177h-50z" fill="#c47859"/><path d="M253 119h43v130h-43z" fill="#e8d8af"/><path d="M315 86h52v163h-52z" fill="#6b805e" transform="rotate(-12 340 249)"/><path d="M394 132h48v117h-48z" fill="#344c65"/><path d="M140 126h36m28-21h32m58 38h25m120 19h28" stroke="#edcca2" stroke-width="5"/>'}else{shapes='<rect x="150" y="55" width="300" height="192" rx="12" fill="#183347"/><rect x="165" y="70" width="270" height="158" rx="5" fill="#81b8bc"/><path d="M120 255h360l28 22H92Z" fill="#bdd8d8"/><path d="M240 121l-28 26 28 26m120-52 28 26-28 26m-45-39-24 71" fill="none" stroke="#214c64" stroke-width="9"/>'}return `<svg class="art" viewBox="0 0 600 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="విషయ సూచిక చిత్రం; సంఘటన ఫొటో కాదు"><defs><linearGradient id="g-${type}" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#g-${type})" d="M0 0h600v320H0z"/>${shapes}</svg>`}
 // Every illustration uses a unique gradient ID so repeated categories render reliably.
 let illustrationId=0;const illustration=type=>art(type).replaceAll('g-'+type,'g-'+type+'-'+(++illustrationId));
 let saved=[];try{saved=JSON.parse(localStorage.getItem('tp-saved')||'[]');if(!Array.isArray(saved))saved=[]}catch{}
 
-const sections={home:'హోమ్',states:'రాష్ట్రాలు',cinema:'సినిమా',sports:'క్రీడలు',telangana:'తెలంగాణ',ap:'ఆంధ్రప్రదేశ్',india:'జాతీయం',world:'అంతర్జాతీయం',tech:'టెక్నాలజీ',business:'బిజినెస్',saved:'సేవ్ చేసినవి'};
+const sections={home:'హోమ్',states:'రాష్ట్రాలు',cinema:'సినిమా',sports:'క్రీడలు',telangana:'తెలంగాణ',ap:'ఆంధ్రప్రదేశ్',india:'జాతీయం',health:'ఆరోగ్యం',others:'ఇతరములు',world:'అంతర్జాతీయం',tech:'టెక్నాలజీ',business:'బిజినెస్',saved:'సేవ్ చేసినవి'};
 const states=['తెలంగాణ','ఆంధ్రప్రదేశ్'];
 let loading=true,failed=false,page='home';
 const stamp=n=>n.date+(n.time?' · '+n.time+' IST':'');
@@ -221,7 +221,7 @@ function route(){
  if(a.hash==='#'+page)a.setAttribute('aria-current','page');
  else a.removeAttribute('aria-current')
  });
- toolsOpen(!['home','states','cinema','sports'].includes(page));
+ toolsOpen(!['home','states','ap','telangana','india','world','cinema','sports','health','others'].includes(page));
  $('#search').value='';
  render();
  window.scrollTo(0,0)
