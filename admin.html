@@ -6,10 +6,14 @@
 <div id="panel" hidden><section><h2 id="heading">కొత్త వార్త</h2><form id="newsForm">
 <label>శీర్షిక<input id="headline" required></label><label>వార్త వివరాలు<textarea id="description" rows="6" required></textarea></label>
 <div class="row"><label>విభాగం<select id="category"><option>తెలంగాణ</option><option>ఆంధ్రప్రదేశ్</option><option>జాతీయం</option><option>అంతర్జాతీయం</option><option>సినిమా</option><option>క్రీడలు</option><option>టెక్నాలజీ</option><option>బిజినెస్</option><option>ఆరోగ్యం</option><option>ఇతరములు</option></select></label><label><input type="checkbox" id="breaking"> Breaking News</label></div>
-<div class="row"><label>ఫొటో లింక్<input id="photo" type="url" placeholder="https://"></label><label>మూలం లింక్<input id="source" type="url" placeholder="https://"></label></div>
+<details style="padding:12px;background:#f4f6fa;margin-bottom:16px"><summary style="cursor:pointer">ఫొటో ఎంచుకోండి · 150 KB లోపు</summary>
+<input id="pick" type="file" aria-label="ఫొటో ఎంచుకోండి" accept="image/jpeg,image/png,image/webp">
+<div id="compressed" hidden><img id="thumb" width="140" alt="ఫొటో ప్రివ్యూ"><p id="weight"></p><a id="download" download="flash.webp">WebP డౌన్‌లోడ్</a> <button type="button" id="upload" hidden>అప్లోడ్ చేసి లింక్ జోడించు</button></div>
+<small id="hint">కంప్రెస్ చేసిన ఫొటోను డౌన్‌లోడ్ చేసుకోవచ్చు. వార్తకు ఫొటో లింక్ తప్పనిసరి కాదు.</small></details>
+<div class="row"><label>ఫొటో లింక్<input id="photo" type="url" placeholder="https://"></label><label>మూలం లేదా YouTube లింక్<input id="source" type="url" placeholder="https://"></label></div>
 <small>ప్రచురించిన వార్త హోమ్‌లోనూ ఎంచుకున్న విభాగంలోనూ కనిపిస్తుంది.</small>
 <div class="row" id="actions"><button type="button" id="preview">ప్రివ్యూ</button><button id="draft" type="button">Save Draft</button><button class="primary" type="button" id="publish">Publish</button><button type="button" id="reset">కొత్త వార్త</button></div></form></section>
-<section><h2>వార్తలు</h2><div class="row"><input id="query" type="search" aria-label="వెతకండి" placeholder="శీర్షిక లేదా విభాగం వెతకండి"><select id="filter" aria-label="ప్రచురణ స్థితి"><option value="all">అన్నీ</option><option value="draft">డ్రాఫ్ట్‌లు</option><option value="live">ప్రచురించినవి</option></select></div><div id="items"></div></section></div>
+<section><h2>స్టోరేజ్ & బ్యాకప్</h2><div id="usage" role="status"></div><p><small>ఈ ప్రాజెక్ట్ వినియోగాన్ని Free ప్లాన్ పరిమితులతో పోల్చాం. ఇతర ప్రాజెక్టుల వినియోగం ఇందులో లేదు.</small></p><button id="backup">వార్తలు డౌన్‌లోడ్ · JSON</button><p><small>డ్రాఫ్ట్‌లు, వార్తలు, లింకులు మాత్రమే. ఫొటో ఫైళ్లు విడిగా భద్రపరచండి.</small></p></section><section><h2>వార్తలు</h2><div class="row"><input id="query" type="search" aria-label="వెతకండి" placeholder="శీర్షిక లేదా విభాగం వెతకండి"><select id="filter" aria-label="ప్రచురణ స్థితి"><option value="all">అన్నీ</option><option value="draft">డ్రాఫ్ట్‌లు</option><option value="live">ప్రచురించినవి</option></select></div><div id="items"></div><button id="older" hidden>మరిన్ని వార్తలు</button></section></div>
 <dialog id="view"><form method="dialog"><button>← తిరిగి ఎడిట్ చేయండి</button></form><p id="tag"></p><h1 id="title"></h1><img id="cover" hidden alt="వార్త ఫొటో" referrerpolicy="no-referrer"><p id="copy"></p><a id="link" target="_blank" rel="noopener noreferrer">మూలం ↗</a></dialog></main>
 <script type="module">
 
@@ -22,7 +26,7 @@ form.onsubmit=e=>e.preventDefault();
 form.oninput=()=>dirty=true;
 window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
 const discard=()=>!busy&&(!dirty||confirm('సేవ్ చేయని మార్పులు వదిలేయాలా?'));
-function reset(){editing=null;old=null;dirty=false;form.reset();$('heading').textContent='కొత్త వార్త';$('publish').textContent='Publish';$('draft').textContent='Save Draft'}
+function reset(){clearPhoto();editing=null;old=null;dirty=false;form.reset();$('heading').textContent='కొత్త వార్త';$('publish').textContent='Publish';$('draft').textContent='Save Draft'}
 $('reset').onclick=()=>{if(discard()){reset();msg('')}};
 function edit(n){
  if(!discard())return;
@@ -44,11 +48,28 @@ function draw(){
  list.append(a)}
  if(!list.childElementCount)list.textContent='వార్తలు లేవు'
 }
-$('query').oninput=$('filter').onchange=draw;
-async function load(){const {data,error}=await db.from('news').select('*').order('created_at',{ascending:false});if(error){msg(error.message);return}rows=data;draw()}
-async function show(){const {data:{user}}=await db.auth.getUser();const ok=user?.id===admin;$('logout').hidden=!ok;$('login').hidden=ok;$('panel').hidden=!ok;if(ok)await load();else if(user){await db.auth.signOut();msg('Admin access only')}}
+let generation=0,searchTimer;
+$('query').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>load(),350)};
+$('filter').onchange=()=>load();
+$('older').onclick=()=>load(true);
+async function load(append=false){
+ const g=++generation,start=append?rows.length:0;
+ $('older').disabled=true;
+ try{
+ let q=db.from('news').select('*').order('created_at',{ascending:false}).order('id');
+ const term=val('query').replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').trim().slice(0,100);
+ if(term)q=q.or('title.ilike.*'+term+'*,category.ilike.*'+term+'*');
+ if(val('filter')!=='all')q=q.eq('is_published',val('filter')==='live');
+ const {data,error}=await q.range(start,start+19);
+ if(g!==generation)return;
+ if(error)throw error;
+ rows=append?[...rows,...data]:data;
+ $('older').hidden=data.length<20;draw()
+ }catch(e){if(g===generation)msg(e.message)}finally{if(g===generation)$('older').disabled=false}
+}
+async function show(){const {data:{user}}=await db.auth.getUser();const ok=user?.id===admin;$('logout').hidden=!ok;$('login').hidden=ok;$('panel').hidden=!ok;if(ok){usage();await load()}else if(user){await db.auth.signOut();msg('Admin access only')}}
 $('loginForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('password').value='';if(error)msg(error.message);else{msg('');await show()}};
-$('logout').onclick=async()=>{if(!discard())return;await db.auth.signOut();reset();rows=[];draw();$('view').close();await show()};
+$('logout').onclick=async()=>{if(!discard())return;clearTimeout(searchTimer);generation++;await db.auth.signOut();reset();rows=[];draw();$('view').close();await show()};
 function read(){
  if(!form.reportValidity())return;
  if(!val('headline')||!val('description')||!val('category'))return msg('శీర్షిక, వివరాలు, విభాగం ఇవ్వండి');
@@ -66,7 +87,7 @@ $('preview').onclick=()=>{
 async function write(request,clear,notice){
  if(busy)return;busy=true;for(const el of form.elements)el.disabled=true;
  try{const {error}=await request.select('id').single();if(error)throw error;
- if(clear)reset();msg(notice);await load()}
+ if(clear)reset();msg(notice);usage();await load()}
  catch(e){msg(e.message)}finally{busy=false;for(const el of form.elements)el.disabled=false}
 }
 function remove(n){
@@ -79,5 +100,80 @@ function save(pub){
  return write(editing!==null?db.from('news').update(row).eq('id',editing):db.from('news').insert(row),true,pub?'వార్త ప్రచురించాం':'డ్రాఫ్ట్ సేవ్ అయింది')
 }
 $('draft').onclick=()=>save(false);$('publish').onclick=()=>save(true);
+let photoVersion=0,photoBlob=null,localUrl='';
+function clearPhoto(){
+ photoVersion++;photoBlob=null;
+ if(localUrl)URL.revokeObjectURL(localUrl);
+ localUrl='';$('compressed').hidden=true;$('weight').textContent='';
+ $('thumb').removeAttribute('src');$('download').removeAttribute('href')
+}
+$('pick').onchange=async()=>{
+ clearPhoto();const file=$('pick').files[0],v=photoVersion;
+ if(!file)return;
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20000000)return msg('20 MB లోపు JPEG, PNG లేదా WebP ఎంచుకోండి');
+ msg('ఫొటో చిన్నదిగా చేస్తున్నాం…');
+ let image;
+ try{
+ image=await createImageBitmap(file);
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ for(let width=1440;width>=320;width=Math.floor(width*.78)){
+ const scale=Math.min(1,width/Math.max(image.width,image.height));
+ canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ for(const quality of [.86,.74,.6]){
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));
+ if(v!==photoVersion)return;
+ if(blob?.type!=='image/webp')throw Error();
+ if(blob.size>150000)continue;
+ photoBlob=blob;localUrl=URL.createObjectURL(blob);
+ $('thumb').src=$('download').href=localUrl;
+ $('weight').textContent=Math.ceil(file.size/1000)+' KB → '+Math.ceil(blob.size/1000)+' KB · '+canvas.width+' × '+canvas.height;
+ $('compressed').hidden=false;msg('');return
+ }}
+ throw Error()
+ }catch{if(v===photoVersion)msg('ఫొటో మార్చలేకపోయాం. మరో JPEG లేదా PNG ప్రయత్నించండి.')}
+ finally{image?.close()}
+};
+async function usage(){
+ const box=$('usage');
+ try{
+ const {data,error}=await db.rpc('flash_usage');
+ if(error||!data)throw Error();
+ box.replaceChildren();
+ for(const [name,bytes,limit] of [['డేటాబేస్',data.database_bytes,500],['ఫైళ్లు',data.file_bytes,1000]]){
+ const mb=bytes/1000000,percent=mb/limit*100;
+ const p=document.createElement('p'),bar=document.createElement('progress');
+ p.textContent=name+' · '+mb.toFixed(1)+' / '+limit+' MB'+(percent>=80?' ⚠ 80% దాటింది. స్థలం తనిఖీ చేయండి.':'');
+ bar.max=100;bar.value=percent;bar.style.width='100%';box.append(p,bar)
+ }
+ $('upload').hidden=false;$('hint').textContent='అప్లోడ్ చేసిన ఫొటో లింక్ అందరికీ అందుబాటులో ఉంటుంది. ప్రైవేట్ ఫొటోలు అప్లోడ్ చేయవద్దు.'
+ }catch{box.textContent='ప్రస్తుత వినియోగం అందుబాటులో లేదు. Supabase కనెక్షన్ తనిఖీ చేయండి.';$('upload').hidden=true}
+}
+$('upload').onclick=async()=>{
+ if(!photoBlob||busy||!confirm('ఈ ఫొటో పబ్లిక్ అవుతుంది. అప్లోడ్ చేయాలా?'))return;
+ busy=true;$('upload').disabled=$('pick').disabled=true;
+ try{
+ const bucket=db.storage.from('flash-photos'),path=crypto.randomUUID()+'.webp';
+ const {error}=await bucket.upload(path,photoBlob,{contentType:'image/webp'});
+ if(error)throw error;
+ $('photo').value=bucket.getPublicUrl(path).data.publicUrl;dirty=true;clearPhoto();$('pick').value='';msg('ఫొటో లింక్ జోడించాం. వార్త సేవ్ చేయండి.');usage()
+ }catch(e){msg(e.message)}finally{busy=false;$('upload').disabled=$('pick').disabled=false}
+};
+$('backup').onclick=async()=>{
+ $('backup').disabled=true;
+ try{
+ const all=[];let count;
+ do{
+ const result=await db.from('news').select('*',{count:'exact'}).order('id').range(all.length,all.length+199);
+ if(result.error)throw result.error;
+ if(result.count==null||count!=null&&count!==result.count||!result.data.length&&all.length<result.count)throw Error('మళ్లీ ప్రయత్నించండి');
+ count=result.count;all.push(...result.data)
+ }while(all.length<count);
+ if(new Set(all.map(r=>r.id)).size!==count)throw Error('మళ్లీ ప్రయత్నించండి');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));
+ a.download='flash-news-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ msg(all.length+' వార్తల బ్యాకప్ డౌన్‌లోడ్ ప్రారంభించాం.')
+ }catch(e){msg(e.message)}finally{$('backup').disabled=false}
+};
 await show();
 </script></html>
