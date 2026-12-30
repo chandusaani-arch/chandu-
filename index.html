@@ -73,7 +73,7 @@ nav{overflow-x:auto;white-space:nowrap;justify-content:flex-start}nav a{flex:0 0
 <div id="tools" hidden><input type="search" id="search" aria-label="వెతకండి"><div id="extra"></div></div>
 </header>
 <main><div id="updates" role="status"></div><div id="feed" aria-live="polite"></div></main>
-<footer><a href="#saved">సేవ్ చేసినవి</a> · <button id="more">మరిన్ని విభాగాలు</button><p>స్వతంత్ర తెలుగు వార్తల సంక్షిప్త వేదిక. ETVతో అనుబంధం లేదు. మూల కథనాల హక్కులు ఆయా సంస్థలవే.</p></footer>
+<footer><strong>FLASH NEWS PAGE</strong><p><a href="#home">Home</a>a> · <a href="#ap">Andhra Pradesh</a>a> · <a href="#telangana">Telangana</a>a> · <a href="#national">National</a>a> · <a href="#world">World</a>a> · <a href="#cinema">Cinema</a>a> · <a href="#sports">Sports</a>a> · <a href="#health">Health</a>a> · <a href="#business">Business</a>a> · <a href="#others">Others</a>a></p><p>© FLASH NEWS PAGE</p></footer>
 <dialog id="reader" aria-labelledby="article-title"><div class="dialog-bar"><img class="logo" src="flash-logo.png" width="1081" height="530" alt="ఫ్లాష్ న్యూస్"><button class="close" aria-label="వార్త మూసివేయండి">×</button></div><article class="article" id="article"></article></dialog>
 <script>
 const edition=[
@@ -202,7 +202,7 @@ function toolsOpen(show){
 }
 $('#extra').innerHTML=Object.entries(sections).slice(4).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join('');
 $('#toggle').onclick=()=>toolsOpen($('#tools').hidden);
-$('#more').onclick=()=>{window.scrollTo(0,0);toolsOpen(true)};
+
 $('#search').oninput=render;
 const reader=$('#reader');
 function route(){
