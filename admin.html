@@ -1,9 +1,83 @@
-<!doctype html><html lang="te"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLASHNEWSPAGE Admin</title><style>*{box-sizing:border-box}body{margin:0;background:#f1f5f9;font:16px system-ui;color:#14213d}header{background:#14213d;color:white;padding:22px}main{max-width:850px;margin:24px auto;padding:16px}section{background:white;padding:24px;border-radius:12px;margin-bottom:20px}input,textarea,select{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #bcc6d2;border-radius:6px;font:inherit}input[type=checkbox]{width:auto}button{background:#14213d;color:white;border:0;padding:12px 18px;border-radius:6px;cursor:pointer;margin:5px}label{display:block}article{border-top:1px solid #ddd;padding:12px 0}#status{white-space:pre-wrap;color:#a12626} [hidden]{display:none!important}</style><header><b>FLASHNEWSPAGE</b> · ADMIN DASHBOARD</header><main><p id="status" role="status"></p><section id="login"><h2>Admin Login</h2><form id="loginForm"><label>Email<input id="email" type="email" required></label><label>Password<input id="password" type="password" required></label><button>Login</button></form></section><div id="panel" hidden><button id="logout">Logout</button><section><h2>వార్తను జోడించండి / మార్చండి</h2><form id="newsForm"><label>Headline<input id="headline" required></label><label>Description<textarea id="description" rows="7" required></textarea></label><label>Category<select id="category"><option>తెలంగాణ</option><option>ఆంధ్రప్రదేశ్</option><option>జాతీయం</option><option>అంతర్జాతీయం</option><option>సినిమా</option><option>క్రీడలు</option><option>టెక్నాలజీ</option><option>బిజినెస్</option><option>ఆరోగ్యం</option><option>ఇతరములు</option></select></label><label>Photo URL<input id="photo" type="url"></label><label>Source URL<input id="source" type="url"></label><label><input type="checkbox" id="breaking"> Breaking News</label><label><input type="checkbox" id="published"> Publish News</label><button>Save News</button><button type="button" id="reset">New News</button></form></section><section><h2>వార్తలు</h2><div id="items"></div></section></div></main><script type="module">
+<!doctype html><html lang="te"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FLASHNEWSPAGE Admin</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f8;color:#162238;font:16px/1.6 system-ui,sans-serif}header{background:white;border-bottom:3px solid #c51630}nav,main{max-width:1040px;margin:auto;padding:16px}nav,.row,article{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav img{width:112px}nav a,article strong{margin-right:auto}a{color:#17355f}section,dialog{background:white;border:1px solid #dfe3ea;border-radius:14px;padding:clamp(16px,3vw,30px);margin:16px auto}#login{max-width:440px}h2,h1{margin:0 0 16px;line-height:1.45}h1{font-size:26px}label{display:block;font-weight:600}input,textarea,select,button{font:inherit;border:1px solid #ccd3de;padding:10px;border-radius:8px;color:inherit;background:white}input:not([type=checkbox]),textarea,select{width:100%;margin:5px 0 16px}input[type=checkbox]{accent-color:#be142a;width:18px;height:18px;vertical-align:middle}.row>*{flex:1 1 155px}button{cursor:pointer;font-weight:600}button:hover{border-color:#162238}.primary{background:#bc142c;color:white;border:0}button:disabled{opacity:.55}article{padding:16px 0;border-top:1px solid #e2e6eb}article strong{flex:1 1 280px}article button:last-child,#tag{color:#b0122b}#status:not(:empty){position:sticky;top:8px;background:#132941;color:white;padding:12px;border-radius:8px;z-index:1}dialog{width:min(620px,94vw);margin:auto;max-height:90dvh}dialog::backdrop{background:#101a30ab}#copy{white-space:pre-wrap}#cover{width:100%;max-height:320px;object-fit:contain}strong,h1,p{overflow-wrap:anywhere}#actions{margin-top:22px}#login button{width:100%}small{color:#52627b}[hidden]{display:none!important}</style>
+<header><nav><a href="./"><img src="flash-logo.png" alt="Flash News"></a><b>న్యూస్ డెస్క్</b><button hidden id="logout">Logout</button></nav></header>
+<main><p id="status" role="status"></p>
+<section id="login"><h2>Admin Login</h2><form id="loginForm" method="post"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" autocomplete="current-password" type="password" required></label><button class="primary">Login</button></form></section>
+<div id="panel" hidden><section><h2 id="heading">కొత్త వార్త</h2><form id="newsForm">
+<label>శీర్షిక<input id="headline" required></label><label>వార్త వివరాలు<textarea id="description" rows="6" required></textarea></label>
+<div class="row"><label>విభాగం<select id="category"><option>తెలంగాణ</option><option>ఆంధ్రప్రదేశ్</option><option>జాతీయం</option><option>అంతర్జాతీయం</option><option>సినిమా</option><option>క్రీడలు</option><option>టెక్నాలజీ</option><option>బిజినెస్</option><option>ఆరోగ్యం</option><option>ఇతరములు</option></select></label><label><input type="checkbox" id="breaking"> Breaking News</label></div>
+<div class="row"><label>ఫొటో లింక్<input id="photo" type="url" placeholder="https://"></label><label>మూలం లింక్<input id="source" type="url" placeholder="https://"></label></div>
+<small>ప్రచురించిన వార్త హోమ్‌లోనూ ఎంచుకున్న విభాగంలోనూ కనిపిస్తుంది.</small>
+<div class="row" id="actions"><button type="button" id="preview">ప్రివ్యూ</button><button id="draft" type="button">Save Draft</button><button class="primary" type="button" id="publish">Publish</button><button type="button" id="reset">కొత్త వార్త</button></div></form></section>
+<section><h2>వార్తలు</h2><div class="row"><input id="query" type="search" aria-label="వెతకండి" placeholder="శీర్షిక లేదా విభాగం వెతకండి"><select id="filter" aria-label="ప్రచురణ స్థితి"><option value="all">అన్నీ</option><option value="draft">డ్రాఫ్ట్‌లు</option><option value="live">ప్రచురించినవి</option></select></div><div id="items"></div></section></div>
+<dialog id="view"><form method="dialog"><button>← తిరిగి ఎడిట్ చేయండి</button></form><p id="tag"></p><h1 id="title"></h1><img id="cover" hidden alt="వార్త ఫొటో" referrerpolicy="no-referrer"><p id="copy"></p><a id="link" target="_blank" rel="noopener noreferrer">మూలం ↗</a></dialog></main>
+<script type="module">
+
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const db=createClient('https://galmkbtqqmabahfxnslp.supabase.co','sb_publishable_GHAVoI6T4jYs_Q9gJfzRSg_fh5NeADV');
-const $=id=>document.getElementById(id), admin='e0c1ccb9-e674-4b6b-b73b-57041546883b';let editing=null,old=null;const msg=t=>$('status').textContent=t;function reset(){editing=null;old=null;$('newsForm').reset()};$('reset').onclick=reset;
-async function load(){const {data,error}=await db.from('news').select('*').order('created_at',{ascending:false});if(error){msg(error.message);return}const list=$('items');list.replaceChildren();for(const n of data){const a=document.createElement('article'),h=document.createElement('strong');h.textContent=n.title+' — '+(n.is_published?'Published':'Draft');a.append(h);for(const [label,fn] of [['Edit',()=>{editing=n.id;old=n;$('headline').value=n.title;$('description').value=n.description;$('category').value=n.category;$('photo').value=n.image_url||'';$('source').value=n.source_url||'';$('breaking').checked=n.is_breaking;$('published').checked=n.is_published;window.scrollTo(0,0)}],['Delete',async()=>{if(!confirm('Delete this news?'))return;const {error}=await db.from('news').delete().eq('id',n.id);msg(error?error.message:'Deleted');if(!error){reset();await load()}}]]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;a.append(b)}list.append(a)}}
-async function show(){const {data:{user}}=await db.auth.getUser();const ok=user?.id===admin;$('login').hidden=ok;$('panel').hidden=!ok;if(ok)await load();else if(user){await db.auth.signOut();msg('Admin access only')}}
-$('loginForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('password').value='';if(error)msg(error.message);else{msg('');await show()}};$('logout').onclick=async()=>{await db.auth.signOut();reset();$('items').replaceChildren();await show()};
-$('newsForm').onsubmit=async e=>{e.preventDefault();const pub=$('published').checked;const row={title:$('headline').value,description:$('description').value,category:$('category').value,image_url:$('photo').value||null,source_url:$('source').value||null,is_breaking:$('breaking').checked,is_published:pub,published_at:pub?(old?.published_at||new Date().toISOString()):null};const result=editing?await db.from('news').update(row).eq('id',editing):await db.from('news').insert(row);msg(result.error?result.error.message:'News saved successfully');if(!result.error){reset();await load()}};await show();
+const $=id=>document.getElementById(id), admin='e0c1ccb9-e674-4b6b-b73b-57041546883b';let editing=null,old=null;const msg=t=>{$('status').textContent=t};
+let rows=[],busy=false,dirty=false;
+const form=$('newsForm'), val=id=>$(id).value.trim();
+form.onsubmit=e=>e.preventDefault();
+form.oninput=()=>dirty=true;
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=true}};
+const discard=()=>!busy&&(!dirty||confirm('సేవ్ చేయని మార్పులు వదిలేయాలా?'));
+function reset(){editing=null;old=null;dirty=false;form.reset();$('heading').textContent='కొత్త వార్త';$('publish').textContent='Publish';$('draft').textContent='Save Draft'}
+$('reset').onclick=()=>{if(discard()){reset();msg('')}};
+function edit(n){
+ if(!discard())return;
+ reset();old=n;editing=n.id;
+ for(const [key,value] of Object.entries({headline:n.title,description:n.description,category:n.category,photo:n.image_url,source:n.source_url}))$(key).value=value||'';
+ $('breaking').checked=n.is_breaking;
+ $('heading').textContent='వార్తను సవరించండి';
+ if(n.is_published){$('publish').textContent='Update';$('draft').textContent='Unpublish'}
+ window.scrollTo(0,0);msg('')
+}
+function draw(){
+ const list=$('items');list.replaceChildren();
+ for(const n of rows){
+ if(![n.title,n.category].join(' ').toLowerCase().includes(val('query').toLowerCase())||!['all',n.is_published?'live':'draft'].includes(val('filter')))continue;
+ const a=document.createElement('article'),h=document.createElement('strong');
+ h.textContent=(n.is_published?'● Live':'○ Draft')+' · '+n.category+' — '+n.title;a.append(h);
+ for(const [label,fn] of [['Edit',()=>edit(n)],['Delete',()=>remove(n)]]){
+ const btn=document.createElement('button');btn.textContent=label;btn.onclick=fn;a.append(btn)}
+ list.append(a)}
+ if(!list.childElementCount)list.textContent='వార్తలు లేవు'
+}
+$('query').oninput=$('filter').onchange=draw;
+async function load(){const {data,error}=await db.from('news').select('*').order('created_at',{ascending:false});if(error){msg(error.message);return}rows=data;draw()}
+async function show(){const {data:{user}}=await db.auth.getUser();const ok=user?.id===admin;$('logout').hidden=!ok;$('login').hidden=ok;$('panel').hidden=!ok;if(ok)await load();else if(user){await db.auth.signOut();msg('Admin access only')}}
+$('loginForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('password').value='';if(error)msg(error.message);else{msg('');await show()}};
+$('logout').onclick=async()=>{if(!discard())return;await db.auth.signOut();reset();rows=[];draw();$('view').close();await show()};
+function read(){
+ if(!form.reportValidity())return;
+ if(!val('headline')||!val('description')||!val('category'))return msg('శీర్షిక, వివరాలు, విభాగం ఇవ్వండి');
+ for(const key of ['photo','source'])if(val(key)&&!/^https?:\/\//i.test(val(key)))return msg('http లేదా https లింక్ ఇవ్వండి');
+ return {title:val('headline'),description:val('description'),category:val('category'),image_url:val('photo')||null,source_url:val('source')||null,is_breaking:$('breaking').checked}
+}
+$('preview').onclick=()=>{
+ const n=read();if(!n)return;
+ $('title').textContent=n.title;$('copy').textContent=n.description;
+ $('tag').textContent=(n.is_breaking?'BREAKING  •  ':'')+n.category;
+ $('cover').hidden=!n.image_url;if(n.image_url)$('cover').src=n.image_url;
+ $('link').hidden=!n.source_url;if(n.source_url)$('link').href=n.source_url;
+ $('view').showModal()
+};
+async function write(request,clear,notice){
+ if(busy)return;busy=true;for(const el of form.elements)el.disabled=true;
+ try{const {error}=await request.select('id').single();if(error)throw error;
+ if(clear)reset();msg(notice);await load()}
+ catch(e){msg(e.message)}finally{busy=false;for(const el of form.elements)el.disabled=false}
+}
+function remove(n){
+ if(!busy&&confirm('ఈ వార్తను తొలగించాలా? '+n.title))return write(db.from('news').delete().eq('id',n.id),editing===n.id,'వార్త తొలగించాం')
+}
+function save(pub){
+ const row=read();if(!row||busy)return;
+ if((pub||old?.is_published)&&!confirm(pub?'ఈ వార్తను పాఠకులకు చూపించాలా?':'వెబ్‌సైట్ నుంచి తీసి డ్రాఫ్ట్‌గా ఉంచాలా?'))return;
+ row.is_published=pub;row.published_at=pub?(old?.published_at||new Date().toISOString()):null;
+ return write(editing!==null?db.from('news').update(row).eq('id',editing):db.from('news').insert(row),true,pub?'వార్త ప్రచురించాం':'డ్రాఫ్ట్ సేవ్ అయింది')
+}
+$('draft').onclick=()=>save(false);$('publish').onclick=()=>save(true);
+await show();
 </script></html>
