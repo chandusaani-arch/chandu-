@@ -72,8 +72,8 @@ nav{overflow-x:auto;white-space:nowrap;justify-content:flex-start}nav a{flex:0 0
 <nav aria-label="Sections"><a href="#home">Home</a><a href="#ap">Andhra Pradesh</a><a href="#telangana">Telangana</a><a href="#india">National</a><a href="#world">World</a><a href="#cinema">Cinema</a><a href="#sports">Sports</a><a href="#health">Health</a><a href="#business">Business</a><a href="#others">Others</a></nav>
 <div id="tools" hidden><input type="search" id="search" aria-label="వెతకండి"><div id="extra"></div></div>
 </header>
-<main><div id="updates" role="status"></div><div id="feed" aria-live="polite"></div></main>
-<footer><strong>FLASH NEWS PAGE</strong><p><a href="#home">Home</a> · <a href="#ap">Andhra Pradesh</a> · <a href="#telangana">Telangana</a> · <a href="#national">National</a> · <a href="#world">World</a> · <a href="#cinema">Cinema</a> · <a href="#sports">Sports</a> · <a href="#health">Health</a> · <a href="#business">Business</a> · <a href="#others">Others</a></p><p>© FLASH NEWS PAGE</p></footer>
+<main><div id="updates" role="status"></div><div id="feed" aria-live="polite"></div><button id="more" class="share" style="margin:20px auto" hidden>మరిన్ని వార్తలు ↓</button></main>
+<footer><strong>FLASH NEWS PAGE</strong><p><a href="#home">Home</a> · <a href="#ap">Andhra Pradesh</a> · <a href="#telangana">Telangana</a> · <a href="#india">National</a> · <a href="#world">World</a> · <a href="#cinema">Cinema</a> · <a href="#sports">Sports</a> · <a href="#health">Health</a> · <a href="#business">Business</a> · <a href="#others">Others</a></p><p>© FLASH NEWS PAGE</p></footer>
 <dialog id="reader" aria-labelledby="article-title"><div class="dialog-bar"><img class="logo" src="flash-logo.png" width="1081" height="530" alt="ఫ్లాష్ న్యూస్"><button class="close" aria-label="వార్త మూసివేయండి">×</button></div><article class="article" id="article"></article></dialog>
 <script>
 const edition=[
@@ -188,29 +188,33 @@ function listFor(key,q=''){
  return NEWS.filter(n=>(key==='home'||(key==='states'?states.includes(n.cat):key==='saved'?saved.includes(n.id):n.cat===sections[key]))&&
  (n.title+' '+n.desc).toLowerCase().includes(q.trim().toLowerCase()))
 }
+$('#more').onclick=()=>{if(more)loadPublished(true);else{bonus+=size;render()}};
 function render(){
+ 
  const q=$('#search').value;
  const list=listFor(page,q);
- $('#feed').innerHTML=list.map((n,i)=>`<a class="card ${i?'':'hero'}" href="#story=${encodeURIComponent(n.id)}">${photo(n,!i)}<div><strong>${esc(n.title)}</strong><small>${n.cat} · ${n.date}${n.time?" · "+n.time:""}</small><span class="summary">${esc(n.desc)}</span></div></a>`).join('')||
+ const shown=Math.max(size,Math.ceil(offset/size)*size)+bonus;
+ $('#more').hidden=loading||(!more&&list.length<=shown);
+ $('#feed').innerHTML=list.slice(0,shown).map((n,i)=>`<a class="card ${i?'':'hero'}" href="#story=${encodeURIComponent(n.id)}">${photo(n,!i)}<div><strong>${esc(n.title)}</strong><small>${n.cat} · ${n.date}${n.time?" · "+n.time:""}</small><span class="summary">${esc(n.desc)}</span></div></a>`).join('')||
  '<div id="notice">'+(loading?'వార్తలు లోడ్ అవుతున్నాయి…':failed?'వార్తలు లోడ్ కాలేదు. <button onclick="loadPublished()">మళ్లీ ప్రయత్నించండి</button>':q?'మీ శోధనకు వార్తలు దొరకలేదు.':page==='saved'?'సేవ్ చేసిన వార్తలు లేవు.':'ప్రస్తుతం ఈ విభాగంలో వార్తలు లేవు.')+'</div>';
 }
 function toolsOpen(show){
  $('#tools').hidden=!show;
  $('#toggle').setAttribute('aria-expanded',String(show));
  if(show)$('#search').focus();
- else{$('#search').value='';render()}
+ else if($('#search').value){$('#search').value='';loadPublished()}
 }
 $('#extra').innerHTML=Object.entries(sections).slice(4).map(([k,v])=>'<a href="#'+k+'">'+v+'</a>').join('');
 $('#toggle').onclick=()=>toolsOpen($('#tools').hidden);
 
-$('#search').oninput=render;
+$('#search').oninput=()=>{version++;clearTimeout(timer);timer=setTimeout(()=>loadPublished(),350)};
 const reader=$('#reader');
 function route(){
  const hash=location.hash.slice(1);
  if(hash.startsWith('story=')){
   const id=new URLSearchParams(hash).get('story');
-  if(NEWS.some(n=>n.id===id)){openStory(id);return}
-  if(loading){render();return}
+  if(NEWS.some(n=>n.id===id)){if(!version)loadPublished();openStory(id);return}
+  if(!version)loadPublished();deepStory(id);return
  }
  if(reader.open)reader.close();
  page=Object.hasOwn(sections,hash)?hash:'home';
@@ -221,9 +225,10 @@ function route(){
  if(a.hash==='#'+page)a.setAttribute('aria-current','page');
  else a.removeAttribute('aria-current')
  });
+ $('#search').value='';
  toolsOpen(!['home','states','ap','telangana','india','world','cinema','sports','health','others'].includes(page));
  $('#search').value='';
- render();
+ loadPublished();
  window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',route);
@@ -233,35 +238,83 @@ document.addEventListener('click',e=>{
  const link=e.target.closest('header a');
  if(link&&link.hash===location.hash)route()
 });
-reader.onclose=()=>{if(location.hash.startsWith('#story='))history.replaceState(null,'','#'+page)};
+reader.onclose=()=>{if(reader.open)return;$('#article').replaceChildren();if(location.hash.startsWith('#story='))history.replaceState(null,'','#'+page)};
 $('.close').onclick=()=>reader.close();
 reader.onclick=e=>{if(e.target===reader)reader.close()};
-function openStory(id){const n=NEWS.find(n=>n.id===id);if(!n)return;$('#article').innerHTML=`<span class="tag">${n.cat}</span><h2 id="article-title">${esc(n.title)}</h2><span class="meta">${n.by?"మూలం · "+esc(n.by):"ప్రచురణ"} • ${stamp(n)}</span>${photo(n,true)}${n.credit?`<small>ప్రతీకాత్మక చిత్రం · <a href="https://unsplash.com/photos/${n.photoId}" target="_blank" rel="noopener noreferrer">${esc(n.credit)} / Unsplash</a></small>`:""}<p><strong>${esc(n.desc)}</strong></p>${n.body.map(p=>`<p>${esc(p)}</p>`).join('')}${n.source?`<p><a class="source" href="${esc(n.source)}" target="_blank" rel="noopener noreferrer">${esc(n.by||"మూలం")}లో పూర్తి కథనం ↗</a></p>`:""}<div class="actions"><button class="share" id="share">లింక్ కాపీ</button><button class="share" id="save">${saved.includes(id)?'★ సేవ్ తొలగించండి':'☆ సేవ్ చేయండి'}</button></div><span class="status" id="status" role="status"></span>${NEWS.some(x=>x.id!==id&&x.cat===n.cat)?"<h3>ఇంకా చదవండి</h3>":""}${NEWS.filter(x=>x.id!==id&&x.cat===n.cat).slice(0,2).map(x=>`<button class="rank" data-id="${esc(x.id)}">${esc(x.title)} →</button>`).join('')}`;if(!$('#reader').open)$('#reader').showModal();$('#reader').scrollTop=0;$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#status').textContent='లింక్ కాపీ అయింది'}catch{$('#status').textContent='అడ్రస్ బార్ నుంచి లింక్ కాపీ చేయండి'}};$('#save').onclick=()=>{saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];try{localStorage.setItem('tp-saved',JSON.stringify(saved))}catch{}openStory(id);render()}}
+function openStory(id){const n=NEWS.find(n=>n.id===id);if(!n)return;$('#article').innerHTML=`<span class="tag">${n.cat}</span><h2 id="article-title">${esc(n.title)}</h2><span class="meta">${n.by?"మూలం · "+esc(n.by):"ప్రచురణ"} • ${stamp(n)}</span>${photo(n,true)}${n.credit?`<small>ప్రతీకాత్మక చిత్రం · <a href="https://unsplash.com/photos/${n.photoId}" target="_blank" rel="noopener noreferrer">${esc(n.credit)} / Unsplash</a></small>`:""}<p><strong>${esc(n.desc)}</strong></p>${n.body.map(p=>`<p>${esc(p)}</p>`).join('')}${videoId(n.source)?`<iframe style="width:100%;aspect-ratio:16/9;border:0" title="వీడియో" allowfullscreen src="https://www.youtube-nocookie.com/embed/${videoId(n.source)}"></iframe>`:""}${n.source?`<p><a class="source" href="${esc(n.source)}" target="_blank" rel="noopener noreferrer">${esc(n.by||"మూలం")}లో పూర్తి కథనం ↗</a></p>`:""}<div class="actions"><button class="share" id="share">లింక్ కాపీ</button><button class="share" id="save">${saved.includes(id)?'★ సేవ్ తొలగించండి':'☆ సేవ్ చేయండి'}</button></div><span class="status" id="status" role="status"></span>${NEWS.some(x=>x.id!==id&&x.cat===n.cat)?"<h3>ఇంకా చదవండి</h3>":""}${NEWS.filter(x=>x.id!==id&&x.cat===n.cat).slice(0,2).map(x=>`<button class="rank" data-id="${esc(x.id)}">${esc(x.title)} →</button>`).join('')}`;if(!$('#reader').open)$('#reader').showModal();$('#reader').scrollTop=0;$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#status').textContent='లింక్ కాపీ అయింది'}catch{$('#status').textContent='అడ్రస్ బార్ నుంచి లింక్ కాపీ చేయండి'}};$('#save').onclick=()=>{saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];try{localStorage.setItem('tp-saved',JSON.stringify(saved))}catch{}openStory(id);render()}}
 const safeUrl=value=>{try{const u=new URL(value);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
 const dateFormat=new Intl.DateTimeFormat('te-IN',{dateStyle:'medium',timeZone:'Asia/Kolkata'});
 const timeFormat=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'});
 const types={'సినిమా':'cinema','క్రీడలు':'sport','టెక్నాలజీ':'tech'};
 
-route();
-async function loadPublished(){
- loading=true;failed=false;render();try{
- const url='https://galmkbtqqmabahfxnslp.supabase.co/rest/v1/news?select=id,title,description,category,image_url,source_url,is_breaking,published_at,created_at&is_published=eq.true&order=published_at.desc.nullslast,created_at.desc';
+function videoId(source){
+ try{const u=new URL(source), host=u.hostname.replace(/^(www\.|m\.)/,'');
+ const v=host==='youtu.be'?u.pathname.slice(1):host==='youtube.com'?(u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)/)?.[1]):'';
+ return /^[\w-]{11}$/.test(v||'')?v:''}catch{return ''}
+}
+
+const size=15, validId=id=>/^(?:\d+|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})$/i.test(id);
+let bonus=0,version=0,offset=0,extra=[],timer,more=false;
+async function fetchNews(params){
+ const url=new URL('https://galmkbtqqmabahfxnslp.supabase.co/rest/v1/news?select=id,title,description,category,image_url,source_url,is_breaking,published_at,created_at&is_published=eq.true&order=published_at.desc.nullslast,created_at.desc,id.desc');
+ for(const [key,value] of Object.entries(params))url.searchParams.set(key,value);
  const response=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{apikey:'sb_publishable_GHAVoI6T4jYs_Q9gJfzRSg_fh5NeADV'}});
  if(!response.ok)throw Error('News request failed');
  const rows=await response.json();
- const live=rows.filter(n=>n.title?.trim()&&!/^FLASHNEWSPAGE\s*[–—-]\s*పరీక్షా వార్త$/i.test(n.title.trim())).map(n=>{const d=new Date(n.published_at||n.created_at);const cat=typesByName(n.category);return {at:d.getTime(),id:String(n.id),cat,type:types[cat]||'city',title:n.title,desc:n.description||"",body:[],live:true,image:safeUrl(n.image_url),source:safeUrl(n.source_url),date:dateFormat.format(d),time:timeFormat.format(d),breaking:n.is_breaking}});
- const merged=[...live,...edition.filter(e=>!live.some(n=>n.title.trim()===e.title||n.source===e.source))];
- NEWS.splice(0,NEWS.length,...merged.sort((a,b)=>b.at-a.at));
-
- }catch(e){failed=true}
+ return {count:rows.length,items:rows.filter(n=>n.title?.trim()&&!/^FLASHNEWSPAGE\s*[–—-]\s*పరీక్షా వార్త$/i.test(n.title.trim())).map(n=>{const d=new Date(n.published_at||n.created_at);const cat=typesByName(n.category);return {at:d.getTime(),id:String(n.id),cat,type:types[cat]||'city',title:n.title,desc:n.description||"",body:[],live:true,image:safeUrl(n.image_url),source:safeUrl(n.source_url),date:dateFormat.format(d),time:timeFormat.format(d),breaking:n.is_breaking}})};
+}
+function queryParams(){
+ const params={limit:size,offset};
+ if(page==='states')params.category='in.('+states.join(',')+')';
+ else if(page==='saved'){
+ const ids=saved.filter(validId);
+ if(!ids.length)return null;
+ params.id='in.('+ids.join(',')+')'
+ }else if(page!=='home'){
+ const variants=[sections[page],...({cinema:['cinema','movies','Cinema','Movies'],sports:['Sports','sports']}[page]||[])];
+ params.category='in.('+variants.join(',')+')'
+ }
+ const term=$('#search').value.trim().replace(/[^\p{L}\p{M}\p{N} ]/gu,' ').trim().slice(0,100);
+ if(term)params.or='(title.ilike.*'+term+'*,description.ilike.*'+term+'*)';
+ return params
+}
+function rebuild(){
+ const base=edition.filter(e=>!extra.some(n=>n.title.trim()===e.title||n.source===e.source));
+ NEWS.splice(0,NEWS.length,...extra,...base);
+ NEWS.sort((a,b)=>b.at-a.at);
+}
+async function loadPublished(append=false){
+ clearTimeout(timer);
+ const current=++version;
+ if(!append){bonus=0;offset=0;extra=[];rebuild()}
+ loading=true;failed=false;more=false;$('#updates').textContent='';render();
+ try{
+ const params=queryParams();
+ const result=params?await fetchNews(params):{count:0,items:[]};
+ if(current!==version)return;
+ offset+=result.count;more=result.count===size;
+ for(const n of result.items)if(!extra.some(x=>x.id===n.id))extra.push(n);
+ rebuild()
+ }catch{if(current!==version)return;failed=true}
  loading=false;
- $('#updates').innerHTML=failed?'కొత్త వార్తలు తెచ్చుకోలేకపోయాం. <button onclick="loadPublished()">మళ్లీ ప్రయత్నించండి</button>':'';
- render();if(location.hash.startsWith("#story=")&&!reader.open)route()
+ if(failed)$('#updates').innerHTML='వార్తలు లోడ్ కాలేదు. <button onclick="loadPublished(true)">మళ్లీ ప్రయత్నించండి</button>';
+ render()
+}
+async function deepStory(id){
+ const hash=location.hash;
+ try{
+ if(validId(id)){
+ const {items}=await fetchNews({id:'eq.'+id,limit:1});
+ if(hash!==location.hash)return;
+ if(items.length){const story=items.find(n=>n.id===id);if(!story)return;if(!NEWS.some(n=>n.id===id))NEWS.push(story);openStory(id);return}
+ }
+ if(hash===location.hash)$('#updates').textContent='ఈ వార్త అందుబాటులో లేదు.'
+ }catch{if(hash===location.hash)$('#updates').innerHTML='<button onclick="route()">వార్త కోసం మళ్లీ ప్రయత్నించండి</button>'}
 }
 function typesByName(value){
  const name=String(value||'').trim();
  if(!/^[a-z]+$/i.test(name)&&!categories.slice(1).includes(name))return 'జాతీయం';
  return categories.slice(1).includes(name)?name:({__proto__:null,cinema:'సినిమా',movies:'సినిమా',sports:'క్రీడలు'}[name.toLowerCase()]||'జాతీయం')
 }
-loadPublished();
+route();
 </script></body></html>
